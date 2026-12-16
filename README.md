@@ -19,8 +19,7 @@ postgresql.conf · auto.conf · pg_hba.conf · pg_ident.conf · TLS · auth · H
 
 ---
 
-> ⚠️ **AUTHORISED SECURITY TESTING USE ONLY.** Audit only databases you own or are
-> explicitly permitted to assess.
+> ⚠️ **AUTHORISED USE ONLY** — Audit only databases you own or are explicitly permitted to assess. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -60,6 +59,12 @@ benchmark, and grades the cluster with the hardened config to fix it.
 - **Exports** — TXT / Markdown / JSON / CSV / SARIF, `--fail-on` CI gate
 - **Hardened template** (`--template`), rule catalogue, **self-test** (`--demo`)
 - Interactive menu-driven TUI and a full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
 
 ## 📥 Install
 
