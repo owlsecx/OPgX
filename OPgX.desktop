@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OPgX
+GenericName=Offline PostgreSQL Config Auditor
+Comment=Offline PostgreSQL configuration auditor — postgresql.conf, pg_hba.conf, pg_ident.conf; listen/TLS/auth/HBA/replication/logging/pgAudit; CIS Benchmark / CWE / ATT&CK, A–F grade & SARIF
+Exec=x-terminal-emulator -e bash -c "OPgX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OScan;
+Keywords=OPgX;owlsec;postgresql;postgres;pg_hba;cis;database;tls;audit;
+StartupNotify=true

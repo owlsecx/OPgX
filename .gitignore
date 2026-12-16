@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OPgX runtime config / output (written under ~/OPgX)
+/OPgX/
+
+# compiled binary
+OPgX
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

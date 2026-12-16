@@ -1,91 +1,100 @@
-# 🦉 OPgX
+<h1 align="center">🦉 OPgX</h1>
+
+<p align="center"><b>Offline PostgreSQL Configuration Auditor</b><br/>
+postgresql.conf · auto.conf · pg_hba.conf · pg_ident.conf · TLS · auth · HBA · replication · pgAudit</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OScan-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OPgX** — Offline PostgreSQL Configuration Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OPgX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED SECURITY TESTING USE ONLY.** Audit only databases you own or are
+> explicitly permitted to assess.
 
 ## 📌 Overview
 
-OPgX is an offline, read-only auditor for PostgreSQL configuration and host-based authentication. It parses postgresql.conf, pg_hba.conf, pg_ident.conf and ALTER SYSTEM overrides, resolving effective settings with correct last-wins and include semantics. Findings are mapped to CIS, CWE and MITRE ATT&CK references.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OPgX audits a PostgreSQL cluster from its configuration on disk, strictly
+read-only. Parsers for `postgresql.conf` (and `postgresql.auto.conf`),
+`pg_hba.conf` and `pg_ident.conf` build a cluster model, which is then checked
+for `listen_addresses` / network exposure, TLS (`ssl`, ciphers, certificate
+permissions), authentication (`password_encryption`, md5 vs scram-sha-256),
+host-based access rules in `pg_hba` (`trust` / `password` / `md5` / `peer` and
+overly broad CIDRs), replication, logging and pgAudit, and config / data file
+permissions. Each finding maps to the CIS PostgreSQL Benchmark, a CWE and a
+MITRE ATT&CK technique, is scored into an A–F grade, and exports as TXT /
+Markdown / JSON / CSV / SARIF.
+
+## 💭 Why I built this
+
+`pg_hba.conf` is where PostgreSQL security is won or lost — one `host all all
+0.0.0.0/0 trust` line is a full compromise — and `postgresql.conf` adds TLS off,
+md5 instead of scram, and no logging. The rules interact (an `auto.conf`
+overrides the main file; a `hostssl` vs `host` matters), so I wanted one offline
+tool that parses all of it the way the server does, checks it against the CIS
+benchmark, and grades the cluster with the hardened config to fix it.
 
 ## ✨ Features
 
-- Faithful postgresql.conf parser with units, includes and last-wins semantics
-- pg_hba.conf and pg_ident.conf parsing, including PG16 include directives
-- Rule engine for TLS, authentication methods, listen addresses and replication exposure
-- postgresql.auto.conf override handling and data-directory permission hints
-- CIS PostgreSQL Benchmark, CWE and MITRE ATT&CK mapping
-- Export formats (json/sarif/md/csv), rule catalogue and hardened template output
+- **Parsers** — `postgresql.conf` (+ `auto.conf` overrides), `pg_hba.conf`, `pg_ident.conf`
+- **Network** — `listen_addresses`, port, exposure
+- **TLS** — `ssl`, cipher suites, certificate / key permissions
+- **Authentication** — `password_encryption` (md5 vs scram-sha-256), methods
+- **pg_hba** — `trust` / `password` / `md5` / `peer`, broad CIDRs, replication lines
+- **Replication**, **logging**, **pgAudit**
+- **Permissions** — config & data directory ownership / mode
+- **Framework mapping** — CIS PostgreSQL Benchmark + CWE + MITRE ATT&CK, A–F grade
+- `--root`-aware discovery, include handling
+- **Exports** — TXT / Markdown / JSON / CSV / SARIF, `--fail-on` CI gate
+- **Hardened template** (`--template`), rule catalogue, **self-test** (`--demo`)
+- Interactive menu-driven TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OPgX.git
+cd OPgX
+pip install .          # installs the `OPgX` command
+# or: python3 -m opgx
+```
 
 ## 🚀 Usage
 
 ```bash
-./OPgX -c /etc/postgresql/16/main/postgresql.conf --hba /etc/postgresql/16/main/pg_hba.conf
-./OPgX --scan --root /mnt/collected --json -o report.json
-./OPgX -c postgresql.conf --fail-on high
-./OPgX --help
+OPgX                                             # interactive menu
+OPgX --demo                                      # insecure sample cluster
+OPgX --conf /etc/postgresql/16/main/postgresql.conf --hba .../pg_hba.conf
+OPgX --root ./rootfs --scan                      # audit an extracted tree
+OPgX --conf postgresql.conf --hba pg_hba.conf --format sarif -o out.sarif --fail-on high
+OPgX --template | --explain PGX-001 | --list-rules | --version
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`opgx/`): `identity_constants`, `colour_design_system`,
+`banner`, `ui_primitives`, `config`, `finding_model`, `rule_catalogue`,
+`knowledge_base`, `path_helpers`, `postgresql_conf_parser`, `pg_hba_parser`,
+`pg_ident_parser`, `cluster_model`, `checks_postgresql`, `checks_hba`,
+`discovery`, `scoring`, `rendering`, `exports`, `save_clipboard`,
+`demo_selftest`, `hardened_template`, `interactive_modules`, `main_menu`,
+`cli_non_interactive_mode` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OPgX --help   # watch every network call
-firejail --net=none ./OPgX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).
